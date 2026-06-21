@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Submission #{{ entry.id }}{% endblock %}
+
+{% block content %}
+
+<!-- Back button -->
+<div class="mb-6">
+  <a href="{{ back_url }}"
+     class="inline-flex items-center gap-2 text-sm text-indigo-600 hover:text-indigo-800 font-medium transition">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+    </svg>
+    Back
+  </a>
+</div>
+
+<!-- Page header -->
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="text-2xl font-bold text-gray-800">Submission <span class="text-indigo-500">#{{ entry.id }}</span></h1>
+    <p class="text-xs text-gray-400 mt-1 flex items-center gap-1">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+      {{ entry.created_at|date:"F d, Y · H:i" }}
+    </p>
+  </div>
+  <button onclick="document.getElementById('deleteModal').classList.remove('hidden')"
+    class="inline-flex items-center gap-1.5 text-sm text-red-500 hover:text-red-700 border border-red-200 hover:border-red-400 px-3 py-1.5 rounded-lg transition">
+    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+    </svg>
+    Delete
+  </button>
+</div>
+
+<!-- Delete confirmation modal -->
+<div id="deleteModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+  <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl overflow-hidden">
+    <div class="px-6 pt-6 pb-2 flex flex-col items-center text-center">
+      <div class="flex items-center justify-center w-12 h-12 rounded-full bg-red-100 mb-4">
+        <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+        </svg>
+      </div>
+      <h3 class="text-base font-semibold text-gray-800 mb-1">Delete Submission #{{ entry.id }}?</h3>
+      <p class="text-sm text-gray-500 mb-6">This action cannot be undone. The original text and all analysis results will be permanently removed.</p>
+    </div>
+    <div class="flex border-t border-gray-100">
+      <button onclick="document.getElementById('deleteModal').classList.add('hidden')"
+        class="flex-1 px-4 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50 transition">
+        Cancel
+      </button>
+      <div class="w-px bg-gray-100"></div>
+      {% if user.profile.role == 'admin' %}
+      <form method="post" action="/admin-panel/entry/{{ entry.id }}/delete/" class="flex-1">
+      {% else %}
+      <form method="post" action="/dashboard/delete/{{ entry.id }}/" class="flex-1">
+      {% endif %}
+        {% csrf_token %}
+        <button type="submit"
+          class="w-full px-4 py-3 text-sm font-semibold text-red-600 hover:bg-red-50 transition">
+          Delete
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') document.getElementById('deleteModal').classList.add('hidden');
+  });
+  document.getElementById('deleteModal').addEventListener('click', function (e) {
+    if (e.target === this) this.classList.add('hidden');
+  });
+</script>
+
+<!-- Original text -->
+<div class="bg-white rounded-2xl shadow-sm border border-gray-100 mb-5 overflow-hidden">
+  <div class="flex items-center gap-2 px-5 py-3 bg-gray-50 border-b border-gray-100">
+    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+    </svg>
+    <span class="text-xs font-semibold text-gray-500 uppercase tracking-widest">Original Text</span>
+    <span class="ml-auto text-xs text-gray-400">{{ entry.original_text|wordcount }} words</span>
+  </div>
+  <p class="px-5 py-4 text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">{{ entry.original_text }}</p>
+</div>
+
+<!-- Pipeline divider -->
+<div class="flex items-center gap-3 mb-5">
+  <div class="h-px flex-1 bg-gradient-to-r from-transparent via-indigo-200 to-transparent"></div>
+  <span class="text-xs font-semibold text-indigo-400 uppercase tracking-widest">Analysis Pipeline</span>
+  <div class="h-px flex-1 bg-gradient-to-r from-transparent via-indigo-200 to-transparent"></div>
+</div>
+
+<!-- Step 1 — English Summary -->
+{% if result.summary %}
+<div class="bg-white rounded-2xl shadow-sm border border-amber-200 mb-4 overflow-hidden">
+  <div class="flex items-center gap-2 px-5 py-3 bg-amber-50 border-b border-amber-200">
+    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-400 text-white text-xs font-bold">1</span>
+    <span class="text-xs font-semibold text-amber-700 uppercase tracking-widest">English Summary</span>
+  </div>
+  <p class="px-5 py-4 text-sm text-gray-800 leading-relaxed">{{ result.summary }}</p>
+</div>
+
+<!-- Connector -->
+<div class="flex justify-center mb-4 text-indigo-200">
+  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+  </svg>
+</div>
+{% endif %}
+
+<!-- Step 2 — Bengali Translation -->
+{% if result.translation %}
+<div class="bg-white rounded-2xl shadow-sm border border-emerald-200 mb-4 overflow-hidden">
+  <div class="flex items-center gap-2 px-5 py-3 bg-emerald-50 border-b border-emerald-200">
+    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500 text-white text-xs font-bold">{% if result.summary %}2{% else %}1{% endif %}</span>
+    <span class="text-xs font-semibold text-emerald-700 uppercase tracking-widest">Bengali Translation</span>
+  </div>
+  <p class="px-5 py-4 text-sm text-gray-800 leading-relaxed" dir="auto">{{ result.translation }}</p>
+</div>
+{% endif %}
+
+<!-- Step 3 — Simplified Bengali -->
+{% if result.simplified %}
+<div class="flex justify-center mb-4 text-indigo-200">
+  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+  </svg>
+</div>
+<div class="bg-white rounded-2xl shadow-sm border border-sky-200 mb-4 overflow-hidden">
+  <div class="flex items-center gap-2 px-5 py-3 bg-sky-50 border-b border-sky-200">
+    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-sky-500 text-white text-xs font-bold">3</span>
+    <span class="text-xs font-semibold text-sky-700 uppercase tracking-widest">Simplified Bengali</span>
+  </div>
+  <p class="px-5 py-4 text-sm text-gray-800 leading-relaxed" dir="auto">{{ result.simplified }}</p>
+</div>
+{% endif %}
+
+{% endblock %}
