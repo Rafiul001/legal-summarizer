@@ -24,7 +24,7 @@ source venv/bin/activate          # Linux / macOS
 ### 3. Install dependencies
 
 ```bash
-pip install Django==6.0.5 httpx==0.28.1
+pip install -r requirements.txt
 ```
 
 ### 4. Create the `.env` file
