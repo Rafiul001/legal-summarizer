@@ -29,14 +29,19 @@ def text_part(text: str) -> dict:
     return {"text": text}
 
 
-def pdf_part(pdf_bytes: bytes) -> dict:
-    """An inline PDF content part (Gemini runs OCR over scanned pages)."""
+def media_part(data: bytes, mime_type: str) -> dict:
+    """An inline binary content part (PDF or image); Gemini OCRs it as needed."""
     return {
         "inline_data": {
-            "mime_type": "application/pdf",
-            "data": base64.b64encode(pdf_bytes).decode("ascii"),
+            "mime_type": mime_type,
+            "data": base64.b64encode(data).decode("ascii"),
         }
     }
+
+
+def pdf_part(pdf_bytes: bytes) -> dict:
+    """An inline PDF content part (Gemini runs OCR over scanned pages)."""
+    return media_part(pdf_bytes, "application/pdf")
 
 
 def generate(

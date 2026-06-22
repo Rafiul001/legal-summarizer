@@ -76,24 +76,28 @@ def dashboard_view(request):
 
     if request.method == 'POST' and form.is_valid():
         original_text = (form.cleaned_data.get('original_text') or '').strip()
-        pdf_file = form.cleaned_data.get('pdf_file')
+        upload_file = form.cleaned_data.get('upload_file')
 
         ok = True
 
         # Summarize -> translate -> simplify (Gemini API by default).
-        # A PDF is passed straight to Gemini, which reads it (incl. scanned pages)
-        # and returns the transcribed source text alongside the results.
+        # An uploaded file (PDF or photo) is passed straight to Gemini, which reads
+        # it (incl. scanned pages) and returns the transcribed source text alongside
+        # the results.
         from .summarizer import summarize, PipelineError
         try:
-            if pdf_file:
-                result = summarize(pdf_bytes=pdf_file.read())
+            if upload_file:
+                result = summarize(
+                    file_bytes=upload_file.read(),
+                    mime_type=form.file_mime_type(),
+                )
                 original_text = result.get('source_text') or original_text
             else:
                 result = summarize(original_text)
             # result = {"source_text": <str>, "summary": <EN|None>,
             #           "translation": <BN>, "simplified": <BN|None>}
         except PipelineError as exc:
-            form.add_error('pdf_file' if pdf_file else None, str(exc))
+            form.add_error('upload_file' if upload_file else None, str(exc))
             ok = False
 
         if ok:
